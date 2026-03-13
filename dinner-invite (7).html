@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Hey... 🌙</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff6b9d;
+    --peach-color: #ffb347;
+    --lavender: #c9b8ff;
+    --yellow: #ffe066;
+    --bg1: #1a0a2e;
+    --bg2: #2d1b4e;
+    --text: #fff5ff;
+    --soft: #d4b8e0;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 60%, #3d1060 100%);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; align-items: center; justify-content: center;
+    overflow-x: hidden; padding: 16px;
+  }
+
+  /* Stars */
+  .stars { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .star { position:absolute; border-radius:50%; background:#fff; animation:twinkle var(--d,3s) ease-in-out infinite var(--delay,0s); }
+  @keyframes twinkle { 0%,100%{opacity:.15;transform:scale(1)} 50%{opacity:1;transform:scale(1.5)} }
+
+  /* Floaters */
+  .floater { position:fixed; pointer-events:none; z-index:1; animation:floatUp var(--fd,9s) ease-in infinite var(--fdelay,0s); opacity:0; }
+  @keyframes floatUp { 0%{opacity:0;transform:translateY(0) rotate(0)} 10%{opacity:.8} 90%{opacity:.3} 100%{opacity:0;transform:translateY(-110vh) rotate(30deg)} }
+
+  /* Intro */
+  #intro {
+    position:fixed; inset:0; z-index:100;
+    background:linear-gradient(160deg,#1a0a2e 0%,#2d1b4e 60%,#3d1060 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:20px; text-align:center; padding:24px; cursor:pointer;
+  }
+  .moon-big { font-size:clamp(3rem,12vw,5rem); animation:moonPulse 2s ease-in-out infinite; }
+  @keyframes moonPulse { 0%,100%{transform:scale(1) rotate(-5deg)} 50%{transform:scale(1.1) rotate(5deg)} }
+  #intro h2 { font-family:'Pacifico',cursive; font-size:clamp(1.3rem,5vw,1.9rem); color:#fff5ff; text-shadow:0 0 30px rgba(201,184,255,.6); line-height:1.4; }
+  #intro p { color:var(--soft); font-size:clamp(.85rem,3vw,1rem); font-weight:600; }
+  .tap-btn {
+    background:linear-gradient(135deg,#c9b8ff,#ff6b9d);
+    color:#1a0a2e; font-family:'Nunito',sans-serif; font-weight:900;
+    font-size:clamp(.95rem,3.5vw,1.1rem); padding:14px 36px;
+    border-radius:50px; border:none; cursor:pointer;
+    animation:pulse 1.6s ease-in-out infinite; box-shadow:0 0 30px rgba(201,184,255,.4);
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+
+  /* Card */
+  #card {
+    position:relative; z-index:10;
+    background:rgba(255,255,255,0.07);
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,0.13); border-radius:28px;
+    padding:clamp(22px,5vw,40px) clamp(18px,5vw,36px) clamp(26px,5vw,40px);
+    max-width:480px; width:100%;
+    box-shadow:0 8px 60px rgba(0,0,0,.4);
+    text-align:center; animation:cardIn .8s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes cardIn { from{opacity:0;transform:translateY(40px) scale(.95)} to{opacity:1;transform:translateY(0) scale(1)} }
+
+  /* Dots */
+  .dots { display:flex; gap:8px; justify-content:center; margin-bottom:16px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.15); transition:all .35s; }
+  .dot.active { background:var(--lavender); transform:scale(1.4); box-shadow:0 0 8px var(--lavender); }
+  .dot.done { background:var(--peach-color); }
+
+  /* Scene */
+  .scene { margin:0 auto 16px; width:min(250px,68vw); height:min(165px,45vw); }
+  .scene svg { width:100%; height:100%; }
+
+  /* Text */
+  .step-label { font-size:clamp(.62rem,2.4vw,.7rem); letter-spacing:.15em; text-transform:uppercase; color:var(--lavender); margin-bottom:6px; opacity:.8; }
+  .question-text { font-size:clamp(.98rem,3.8vw,1.2rem); font-weight:800; color:var(--text); line-height:1.55; margin-bottom:clamp(16px,4vw,26px); }
+  .question-text em { color:var(--peach-color); font-style:normal; }
+
+  /* Options */
+  .options { display:flex; flex-direction:column; gap:10px; align-items:center; }
+  .opt-btn {
+    width:100%; max-width:300px;
+    background:rgba(255,255,255,.08); border:1.5px solid rgba(201,184,255,.3);
+    color:var(--text); font-family:'Nunito',sans-serif; font-weight:700;
+    font-size:clamp(.88rem,3.5vw,1rem); padding:clamp(11px,3vw,14px) clamp(18px,5vw,26px);
+    border-radius:50px; cursor:pointer; transition:all .22s cubic-bezier(.22,1,.36,1);
+    touch-action:manipulation;
+  }
+  .opt-btn:hover,.opt-btn:active { background:rgba(201,184,255,.2); border-color:var(--lavender); transform:translateY(-2px) scale(1.02); }
+  .opt-btn.yes-btn { background:linear-gradient(135deg,#a8f0c6,#5ee0a0); border-color:#5ee0a0; color:#0a3d22; font-weight:900; box-shadow:0 4px 20px rgba(94,224,160,.3); }
+  .opt-btn.no-btn { background:rgba(255,255,255,.05); border-color:rgba(255,107,157,.25); color:var(--soft); }
+
+  /* Swap msg */
+  #swapMsg { margin-top:10px; color:var(--soft); font-size:clamp(.78rem,3vw,.88rem); font-weight:600; animation:fadeSlide .4s ease both; }
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  /* Shake */
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+  .shake { animation:shake .4s ease; }
+
+  /* Transitions */
+  .slide-out { animation:slideOut .3s cubic-bezier(.55,0,1,.45) forwards; }
+  .slide-in  { animation:slideIn  .4s cubic-bezier(.22,1,.36,1)  both; }
+  @keyframes slideOut { to{opacity:0;transform:translateX(-30px) scale(.97)} }
+  @keyframes slideIn  { from{opacity:0;transform:translateX(30px) scale(.97)} to{opacity:1;transform:translateX(0) scale(1)} }
+
+  /* Confetti */
+  .confetti-piece { position:fixed; pointer-events:none; z-index:999; border-radius:2px; animation:confettiFall var(--cd,2.5s) ease-in forwards var(--cdelay,0s); }
+  @keyframes confettiFall { 0%{opacity:1;transform:translateY(-10px) rotate(0)} 100%{opacity:0;transform:translateY(110vh) rotate(720deg)} }
+
+  /* Celebration */
+  .celebration { animation:popIn .6s cubic-bezier(.22,1.6,.36,1) both; }
+  @keyframes popIn { from{opacity:0;transform:scale(.6)} to{opacity:1;transform:scale(1)} }
+  .big-emoji { font-size:clamp(2.5rem,10vw,3.5rem); display:block; margin-bottom:10px; animation:wiggle .5s ease .6s 3; }
+  @keyframes wiggle { 0%,100%{transform:rotate(0)} 33%{transform:rotate(-12deg) scale(1.1)} 66%{transform:rotate(12deg) scale(1.1)} }
+  .celebration h2 { font-family:'Pacifico',cursive; font-size:clamp(1.3rem,5vw,1.7rem); color:var(--peach-color); margin-bottom:10px; }
+  .celebration p { color:var(--soft); font-size:clamp(.88rem,3.5vw,1rem); line-height:1.7; font-weight:700; }
+  .celebration p span { display:block; margin-top:6px; color:var(--lavender); font-size:clamp(.78rem,3vw,.88rem); font-weight:600; }
+</style>
+</head>
+<body>
+
+<div class="stars" id="starsEl"></div>
+
+<!-- Intro screen -->
+<div id="intro" onclick="startExperience()">
+  <div class="moon-big">🌙</div>
+  <h2>Hey... I made something<br>just for you ✨</h2>
+  <p>tap to open 🎀</p>
+  <button class="tap-btn" onclick="startExperience()">Tap to Begin 💫</button>
+</div>
+
+<!-- Main card -->
+<div id="card" style="display:none">
+  <div class="dots" id="dotsEl"></div>
+  <div class="scene" id="sceneEl"></div>
+  <div id="contentEl"></div>
+</div>
+
+<!-- SoundCloud Music (hidden autoplay) -->
+<iframe id="scPlayer"
+  src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/yungkaai/blue-instrumental&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false"
+  width="1" height="1" frameborder="0" scrolling="no" allow="autoplay"
+  style="position:fixed;bottom:-200px;left:-200px;pointer-events:none;opacity:0;"></iframe>
+
+<!-- Music pill -->
+<div id="musicBar" style="display:none;position:fixed;bottom:16px;right:16px;z-index:200;background:rgba(30,15,60,0.92);border:1px solid rgba(201,184,255,0.3);border-radius:50px;padding:8px 16px 8px 12px;align-items:center;gap:8px;backdrop-filter:blur(10px);box-shadow:0 4px 20px rgba(0,0,0,0.4);">
+  <span style="font-size:1rem;">🎵</span>
+  <span style="color:#d4b8e0;font-family:'Nunito',sans-serif;font-size:.75rem;font-weight:700;">now playing ♪</span>
+  <button onclick="toggleMute()" id="muteBtn" style="background:none;border:none;cursor:pointer;font-size:1rem;padding:0;line-height:1;">🔊</button>
+</div>
+
+<script>
+// ── Stars ──
+const starsEl=document.getElementById('starsEl');
+for(let i=0;i<80;i++){
+  const s=document.createElement('div'); s.className='star';
+  const sz=Math.random()*2.5+.5;
+  s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${2+Math.random()*4}s;--delay:${Math.random()*6}s`;
+  starsEl.appendChild(s);
+}
+
+// ── Floaters ──
+function spawnFloater(){
+  const f=document.createElement('div'); f.className='floater';
+  const items=['♥','✦','✿','♡','✨','·'];
+  const colors=['#ff7eb3','#f9a84d','#c9b8ff','#a8f0c6','#ffe082'];
+  f.textContent=items[Math.floor(Math.random()*items.length)];
+  f.style.cssText=`left:${Math.random()*100}%;bottom:-20px;color:${colors[Math.floor(Math.random()*colors.length)]};font-size:${.8+Math.random()*.9}rem;--fd:${7+Math.random()*6}s;--fdelay:0s`;
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(),14000);
+}
+setInterval(spawnFloater,2200);
+
+// ── Peach & Goma SVG scene (dinner) ──
+const dinnerScene=`
+<svg viewBox="0 0 260 170" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="20" cy="20" r="1.5" fill="#fff" opacity=".6"><animate attributeName="opacity" values=".6;1;.6" dur="2s" repeatCount="indefinite"/></circle>
+  <circle cx="240" cy="15" r="1" fill="#fff" opacity=".5"><animate attributeName="opacity" values=".5;1;.5" dur="2.5s" repeatCount="indefinite"/></circle>
+  <circle cx="130" cy="8" r="1.2" fill="#ffe066" opacity=".7"><animate attributeName="opacity" values=".7;1;.7" dur="1.8s" repeatCount="indefinite"/></circle>
+  <ellipse cx="130" cy="162" rx="80" ry="8" fill="rgba(201,184,255,0.12)"/>
+  <rect x="42" y="110" width="176" height="14" rx="7" fill="#5c3d8f"/>
+  <rect x="42" y="110" width="176" height="6" rx="3" fill="#7a55b0"/>
+  <rect x="58" y="124" width="10" height="32" rx="5" fill="#3d2660"/>
+  <rect x="192" y="124" width="10" height="32" rx="5" fill="#3d2660"/>
+  <ellipse cx="130" cy="110" rx="88" ry="13" fill="#6b47a0"/>
+  <rect x="125" y="82" width="10" height="30" rx="4" fill="#ffadd5"/>
+  <ellipse cx="130" cy="82" rx="5" ry="2.5" fill="#ff6b9d"/>
+  <ellipse cx="130" cy="74" rx="8" ry="10" fill="rgba(255,220,80,0.15)"><animate attributeName="rx" values="8;10;7;10;8" dur="1.5s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="130" cy="76" rx="4.5" ry="7" fill="#ffcc44" opacity=".95"><animate attributeName="ry" values="7;8.5;6;8;7" dur="1.2s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="130" cy="75" rx="2.5" ry="4" fill="#fff9c4" opacity=".8"/>
+  <ellipse cx="90" cy="109" rx="22" ry="7" fill="#4a3278"/>
+  <ellipse cx="90" cy="107" rx="16" ry="5" fill="#6b47a0"/>
+  <circle cx="87" cy="107" r="2.5" fill="#ff9bcf" opacity=".8"/>
+  <circle cx="93" cy="106" r="2" fill="#ffe066" opacity=".8"/>
+  <ellipse cx="170" cy="109" rx="22" ry="7" fill="#4a3278"/>
+  <ellipse cx="170" cy="107" rx="16" ry="5" fill="#6b47a0"/>
+  <circle cx="167" cy="107" r="2.5" fill="#ff9bcf" opacity=".8"/>
+  <circle cx="173" cy="106" r="2" fill="#ffe066" opacity=".8"/>
+  <rect x="108" y="95" width="6" height="16" rx="2" fill="rgba(201,184,255,0.5)"/>
+  <ellipse cx="111" cy="95" rx="7" ry="3" fill="rgba(201,184,255,0.6)"/>
+  <rect x="146" y="95" width="6" height="16" rx="2" fill="rgba(255,179,71,0.5)"/>
+  <ellipse cx="149" cy="95" rx="7" ry="3" fill="rgba(255,179,71,0.6)"/>
+
+  <!-- PEACH (orange mochi cat, left) -->
+  <g>
+    <ellipse cx="68" cy="100" rx="23" ry="18" fill="#ffb347"/>
+    <ellipse cx="68" cy="102" rx="13" ry="11" fill="#ffd699"/>
+    <circle cx="68" cy="69" r="25" fill="#ffb347"/>
+    <ellipse cx="68" cy="73" rx="17" ry="15" fill="#ffd699"/>
+    <ellipse cx="49" cy="49" rx="7.5" ry="9.5" fill="#ffb347" transform="rotate(-20 49 49)"/>
+    <ellipse cx="87" cy="49" rx="7.5" ry="9.5" fill="#ffb347" transform="rotate(20 87 49)"/>
+    <ellipse cx="49" cy="49" rx="4" ry="5.5" fill="#ff9580" transform="rotate(-20 49 49)"/>
+    <ellipse cx="87" cy="49" rx="4" ry="5.5" fill="#ff9580" transform="rotate(20 87 49)"/>
+    <ellipse cx="60" cy="68" rx="5" ry="6" fill="#1a0a0a"/>
+    <ellipse cx="76" cy="68" rx="5" ry="6" fill="#1a0a0a"/>
+    <circle cx="62" cy="65.5" r="1.8" fill="white"/>
+    <circle cx="78" cy="65.5" r="1.8" fill="white"/>
+    <ellipse cx="54" cy="76" rx="6" ry="3.5" fill="#ff9580" opacity=".55"/>
+    <ellipse cx="82" cy="76" rx="6" ry="3.5" fill="#ff9580" opacity=".55"/>
+    <ellipse cx="68" cy="74" rx="2.5" ry="1.8" fill="#cc5500"/>
+    <path d="M64 77 Q68 81 72 77" stroke="#cc5500" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <line x1="50" y1="74" x2="63" y2="75" stroke="#cc5500" stroke-width=".8" opacity=".4"/>
+    <line x1="50" y1="78" x2="63" y2="77" stroke="#cc5500" stroke-width=".8" opacity=".4"/>
+    <line x1="73" y1="75" x2="86" y2="74" stroke="#cc5500" stroke-width=".8" opacity=".4"/>
+    <line x1="73" y1="77" x2="86" y2="78" stroke="#cc5500" stroke-width=".8" opacity=".4"/>
+    <path d="M44 106 Q30 118 36 130" stroke="#ffb347" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <animateTransform attributeName="transform" type="translate" values="0,0;0,-4;0,0" dur="2.2s" repeatCount="indefinite" additive="sum"/>
+  </g>
+
+  <!-- GOMA (white mochi cat, right) -->
+  <g>
+    <ellipse cx="192" cy="100" rx="23" ry="18" fill="#ececec"/>
+    <ellipse cx="192" cy="102" rx="13" ry="11" fill="white"/>
+    <circle cx="192" cy="69" r="25" fill="#ececec"/>
+    <ellipse cx="192" cy="73" rx="17" ry="15" fill="white"/>
+    <ellipse cx="173" cy="49" rx="7.5" ry="9.5" fill="#ececec" transform="rotate(-20 173 49)"/>
+    <ellipse cx="211" cy="49" rx="7.5" ry="9.5" fill="#ececec" transform="rotate(20 211 49)"/>
+    <ellipse cx="173" cy="49" rx="4" ry="5.5" fill="#ffcccc" transform="rotate(-20 173 49)"/>
+    <ellipse cx="211" cy="49" rx="4" ry="5.5" fill="#ffcccc" transform="rotate(20 211 49)"/>
+    <circle cx="184" cy="68" r="6" fill="#1a0a0a"/>
+    <circle cx="200" cy="68" r="6" fill="#1a0a0a"/>
+    <circle cx="186" cy="65" r="2.2" fill="white"/>
+    <circle cx="202" cy="65" r="2.2" fill="white"/>
+    <ellipse cx="178" cy="77" rx="6" ry="3.5" fill="#ffb3c6" opacity=".55"/>
+    <ellipse cx="206" cy="77" rx="6" ry="3.5" fill="#ffb3c6" opacity=".55"/>
+    <ellipse cx="192" cy="75" rx="2.5" ry="1.8" fill="#ffaaaa"/>
+    <path d="M188 78 Q192 82 196 78" stroke="#ffaaaa" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <line x1="174" y1="75" x2="187" y2="76" stroke="#ccc" stroke-width=".8" opacity=".5"/>
+    <line x1="174" y1="79" x2="187" y2="78" stroke="#ccc" stroke-width=".8" opacity=".5"/>
+    <line x1="197" y1="76" x2="210" y2="75" stroke="#ccc" stroke-width=".8" opacity=".5"/>
+    <line x1="197" y1="78" x2="210" y2="79" stroke="#ccc" stroke-width=".8" opacity=".5"/>
+    <path d="M216 106 Q230 118 224 130" stroke="#ececec" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <animateTransform attributeName="transform" type="translate" values="0,-3;0,3;0,-3" dur="2s" repeatCount="indefinite" additive="sum"/>
+  </g>
+
+  <!-- Hearts between -->
+  <text x="122" y="56" font-size="13" text-anchor="middle" fill="#ff6b9d" opacity=".85">
+    ♥<animate attributeName="y" values="56;47;56" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".85;1;.85" dur="2s" repeatCount="indefinite"/>
+  </text>
+  <text x="137" y="45" font-size="8" text-anchor="middle" fill="#ffd0a0" opacity=".6">
+    ♥<animate attributeName="y" values="45;37;45" dur="2.6s" repeatCount="indefinite"/>
+  </text>
+</svg>`;
+
+// ── Celebration scene ──
+const celebScene=`
+<svg viewBox="0 0 260 170" xmlns="http://www.w3.org/2000/svg">
+  <text x="55" y="26" font-size="20">🎉</text>
+  <text x="188" y="26" font-size="20">🎊</text>
+  <text x="124" y="16" font-size="14" opacity=".0"><animate attributeName="opacity" values="0;1;0" dur=".8s" repeatCount="indefinite"/>✨</text>
+  <ellipse cx="130" cy="162" rx="80" ry="8" fill="rgba(249,168,77,0.2)"/>
+  <rect x="42" y="110" width="176" height="14" rx="7" fill="#5c3d8f"/>
+  <rect x="42" y="110" width="176" height="6" rx="3" fill="#7a55b0"/>
+  <rect x="58" y="124" width="10" height="32" rx="5" fill="#3d2660"/>
+  <rect x="192" y="124" width="10" height="32" rx="5" fill="#3d2660"/>
+  <ellipse cx="130" cy="110" rx="88" ry="13" fill="#6b47a0"/>
+  <rect x="125" y="82" width="10" height="30" rx="4" fill="#ffadd5"/>
+  <ellipse cx="130" cy="76" rx="4.5" ry="7" fill="#ffcc44"><animate attributeName="ry" values="7;10;6;9;7" dur=".7s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="90" cy="109" rx="22" ry="7" fill="#4a3278"/><ellipse cx="90" cy="107" rx="16" ry="5" fill="#6b47a0"/>
+  <ellipse cx="170" cy="109" rx="22" ry="7" fill="#4a3278"/><ellipse cx="170" cy="107" rx="16" ry="5" fill="#6b47a0"/>
+
+  <!-- Peach happy -->
+  <g>
+    <ellipse cx="68" cy="100" rx="23" ry="18" fill="#ffb347"/>
+    <ellipse cx="68" cy="102" rx="13" ry="11" fill="#ffd699"/>
+    <circle cx="68" cy="69" r="25" fill="#ffb347"/>
+    <ellipse cx="68" cy="73" rx="17" ry="15" fill="#ffd699"/>
+    <ellipse cx="49" cy="49" rx="7.5" ry="9.5" fill="#ffb347" transform="rotate(-20 49 49)"/>
+    <ellipse cx="87" cy="49" rx="7.5" ry="9.5" fill="#ffb347" transform="rotate(20 87 49)"/>
+    <ellipse cx="49" cy="49" rx="4" ry="5.5" fill="#ff9580" transform="rotate(-20 49 49)"/>
+    <ellipse cx="87" cy="49" rx="4" ry="5.5" fill="#ff9580" transform="rotate(20 87 49)"/>
+    <path d="M56 66 Q60 62 64 66" stroke="#1a0a0a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M72 66 Q76 62 80 66" stroke="#1a0a0a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="54" cy="76" rx="6" ry="3.5" fill="#ff9580" opacity=".6"/>
+    <ellipse cx="82" cy="76" rx="6" ry="3.5" fill="#ff9580" opacity=".6"/>
+    <ellipse cx="68" cy="74" rx="2.5" ry="1.8" fill="#cc5500"/>
+    <path d="M62 77 Q68 83 74 77" stroke="#cc5500" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="40" cy="52" r="10" fill="#ffb347"/><circle cx="40" cy="52" r="7" fill="#ffd699"/>
+    <animateTransform attributeName="transform" type="translate" values="0,0;0,-6;0,0" dur="1s" repeatCount="indefinite" additive="sum"/>
+  </g>
+
+  <!-- Goma happy -->
+  <g>
+    <ellipse cx="192" cy="100" rx="23" ry="18" fill="#ececec"/>
+    <ellipse cx="192" cy="102" rx="13" ry="11" fill="white"/>
+    <circle cx="192" cy="69" r="25" fill="#ececec"/>
+    <ellipse cx="192" cy="73" rx="17" ry="15" fill="white"/>
+    <ellipse cx="173" cy="49" rx="7.5" ry="9.5" fill="#ececec" transform="rotate(-20 173 49)"/>
+    <ellipse cx="211" cy="49" rx="7.5" ry="9.5" fill="#ececec" transform="rotate(20 211 49)"/>
+    <ellipse cx="173" cy="49" rx="4" ry="5.5" fill="#ffcccc" transform="rotate(-20 173 49)"/>
+    <ellipse cx="211" cy="49" rx="4" ry="5.5" fill="#ffcccc" transform="rotate(20 211 49)"/>
+    <path d="M180 66 Q184 62 188 66" stroke="#1a0a0a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M196 66 Q200 62 204 66" stroke="#1a0a0a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="178" cy="77" rx="6" ry="3.5" fill="#ffb3c6" opacity=".6"/>
+    <ellipse cx="206" cy="77" rx="6" ry="3.5" fill="#ffb3c6" opacity=".6"/>
+    <ellipse cx="192" cy="75" rx="2.5" ry="1.8" fill="#ffaaaa"/>
+    <path d="M186 78 Q192 84 198 78" stroke="#ffaaaa" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="220" cy="52" r="10" fill="#ececec"/><circle cx="220" cy="52" r="7" fill="white"/>
+    <animateTransform attributeName="transform" type="translate" values="0,-4;0,4;0,-4" dur="1s" repeatCount="indefinite" additive="sum"/>
+  </g>
+
+  <text x="130" y="52" font-size="22" text-anchor="middle" fill="#ff6b9d">
+    ♥<animate attributeName="font-size" values="22;28;22" dur=".9s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".8;1;.8" dur=".9s" repeatCount="indefinite"/>
+  </text>
+</svg>`;
+
+// ── Questions ──
+const steps=[
+  { label:"Psst... hey you 👀", q:`Are you ready to see my <em>creativity?</em> 🎨`, options:["Yesss 🙌","Sb AI hai haha 😂"] },
+  { label:"Okay so...", q:`Acha, I was thinking <em>something...</em> 🤔`, options:["Haan Bolo 👂","Overthinker kahi ka 🙄"] },
+  { label:"Real talk ✨", q:`As this is your <em>last month in college</em> and after that pta nhi what is going to be next... 🥺`, options:["Sad but truee 😔","Yeah... 😶"] },
+  { label:"And also...", q:`And it's been <em>very long</em> — almost 4-5 saal hum mile bhi nahi 😅`, options:["Ok, then? 👀","Yeah sach mein 😶"] },
+  { label:"So here it is 🌙", q:`Toh can we go out for a <em>dinner</em>? Like normally as friends — coz I really want to see you and talk to you in real life 🍽️✨`, isFinal:true }
+];
+
+let currentStep=0, noSwapCount=0;
+const dotsEl=document.getElementById('dotsEl');
+const contentEl=document.getElementById('contentEl');
+const sceneEl=document.getElementById('sceneEl');
+
+function buildDots(){
+  dotsEl.innerHTML='';
+  steps.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(i<currentStep?' done':i===currentStep?' active':'');
+    dotsEl.appendChild(d);
+  });
+}
+
+function renderStep(step,animate=false){
+  const data=steps[step]; buildDots();
+  const wrap=document.createElement('div');
+  if(animate) wrap.classList.add('slide-in');
+  wrap.innerHTML=`
+    <div class="step-label">${data.label}</div>
+    <div class="question-text">${data.q}</div>
+    <div class="options" id="optBox">
+      ${data.isFinal?`
+        <button class="opt-btn yes-btn" id="yesBtn" onclick="logClick('Dinner question','Haanji');handleYes()">Haanji! 🥰</button>
+        <button class="opt-btn no-btn"  id="noBtn"  onclick="handleNo()">Nahi 😐</button>
+      `:data.options.map((o,oi)=>`<button class="opt-btn" onclick="handleOption(${currentStep},${oi})">${o}</button>`).join('')}
+    </div>
+  `;
+  contentEl.innerHTML=''; contentEl.appendChild(wrap);
+}
+
+function handleOption(stepIdx, optIdx){
+  const q = steps[stepIdx];
+  logClick(q.q.replace(/<[^>]+>/g,''), q.options[optIdx]);
+  goNext();
+}
+
+function goNext(){
+  const child=contentEl.firstElementChild;
+  if(child) child.classList.add('slide-out');
+  setTimeout(()=>{ currentStep++; renderStep(currentStep,true); },320);
+}
+
+function handleYes(){ showCelebration(); }
+
+function handleNo(){
+  noSwapCount++;
+  logClick('Final question', 'Nahi (click #'+noSwapCount+')');
+  document.getElementById('card').classList.add('shake');
+  setTimeout(()=>document.getElementById('card').classList.remove('shake'),450);
+  const box=document.getElementById('optBox');
+  const yes=document.getElementById('yesBtn');
+  const no=document.getElementById('noBtn');
+  if(box.firstChild===yes){ box.appendChild(yes); } else { box.insertBefore(yes,box.firstChild); }
+  const noTexts=["Nahi 😑","Nope 🙃","Still no 😒","Okay fine... no 🫠","NAHI 😤","Naaaaahi 😩","...no 🥲","(no) 🫣","Pakka no 🫥"];
+  no.textContent=noTexts[Math.min(noSwapCount-1,noTexts.length-1)];
+  const msgs=["Galti se click hua hoga 😂","Arre soch lo ek baar 🥺","Main yahaan wait kar raha hoon... 😌","Yaar please 😭 khana itna bura nahi hoga","Okay I can see you want to click Yes 👀","YES button RIGHT THERE hai dekho 😭"];
+  let msgEl=document.getElementById('swapMsg');
+  if(!msgEl){ msgEl=document.createElement('p'); msgEl.id='swapMsg'; box.after(msgEl); }
+  msgEl.style.animation='none'; void msgEl.offsetWidth; msgEl.style.animation='fadeSlide .4s ease both';
+  msgEl.textContent=msgs[Math.min(noSwapCount-1,msgs.length-1)];
+}
+
+function showCelebration(){
+  const colors=['#f9a84d','#ff7eb3','#c9b8ff','#ffe082','#a8f0c6','#ffccaa'];
+  for(let i=0;i<100;i++){
+    const c=document.createElement('div'); c.className='confetti-piece';
+    c.style.cssText=`left:${Math.random()*100}%;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${5+Math.random()*9}px;height:${5+Math.random()*9}px;border-radius:${Math.random()>.5?'50%':'3px'};--cd:${2+Math.random()*1.8}s;--cdelay:${Math.random()*.9}s`;
+    document.body.appendChild(c); setTimeout(()=>c.remove(),5000);
+  }
+  dotsEl.innerHTML='';
+  sceneEl.innerHTML=celebScene;
+  // ── Send to Google Sheets ──
+  const answers = {};
+  steps.forEach((s, i) => {
+    const key = 'q' + (i + 1);
+    const logs = clickLog.filter(l => l.q === s.q.replace(/<[^>]+>/g,''));
+    answers[key] = logs.map(l => l.choice).join(', ') || '-';
+  });
+
+  const payload = {
+    time: new Date().toLocaleString(),
+    q1: answers.q1 || '-',
+    q2: answers.q2 || '-',
+    q3: answers.q3 || '-',
+    q4: answers.q4 || '-',
+    no_clicks: noSwapCount,
+    final: 'Haanji! 🥰'
+  };
+
+  fetch('https://script.google.com/macros/s/AKfycbw0irQ9nhZZ242pKloyNB2dhrhGV93F8o8wG195dOM4eb53Ep9tPaPbyZCSU_lb-FMZPA/exec', {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).catch(()=>{});
+
+  const cel=document.createElement('div'); cel.className='celebration';
+  cel.innerHTML=`
+    <span class="big-emoji">🎉</span>
+    <h2>Hurraayy!! 🥳</h2>
+    <p>Chalo ab dinner ki timings<br>aur place decide krle? 🍽️
+      <span>Can't wait already 🌙✨</span>
+    </p>`;
+  contentEl.innerHTML=''; contentEl.appendChild(cel);
+}
+
+// ── SoundCloud Widget ──
+let scWidget = null;
+let muted = false;
+
+// ── Click Tracker ──
+const clickLog = [];
+function logClick(question, option){
+  clickLog.push({ q: question, choice: option, time: new Date().toLocaleTimeString() });
+}
+
+function initSoundCloud(){
+  const iframe = document.getElementById('scPlayer');
+  if(window.SC && window.SC.Widget){
+    scWidget = window.SC.Widget(iframe);
+    scWidget.bind(window.SC.Widget.Events.READY, function(){
+      scWidget.setVolume(80);
+      scWidget.play();
+      setTimeout(()=>{ document.getElementById('musicBar').style.display='flex'; }, 800);
+    });
+    scWidget.bind(window.SC.Widget.Events.FINISH, function(){
+      scWidget.seekTo(0);
+      scWidget.play();
+    });
+  }
+}
+
+function toggleMute(){
+  muted = !muted;
+  document.getElementById('muteBtn').textContent = muted ? '🔇' : '🔊';
+  if(scWidget){ scWidget.setVolume(muted ? 0 : 80); }
+}
+
+// ── Start ──
+function startExperience(){
+  document.getElementById('intro').style.display='none';
+  document.getElementById('card').style.display='block';
+  sceneEl.innerHTML=dinnerScene;
+  initSoundCloud();
+  renderStep(0);
+}
+</script>
+<script src="https://w.soundcloud.com/player/api.js"></script>
+</body>
+</html>
